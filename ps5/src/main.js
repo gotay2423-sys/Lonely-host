@@ -277,7 +277,9 @@ async function main(userlandRW) {
 
 window.prepareRop = prepareRop;
 
-const fwScript = document.createElement("script");
-document.body.appendChild(fwScript);
+if (window.fw_str) {
+  const fwScript = document.createElement("script");
+  document.body.appendChild(fwScript);
 
-fwScript.setAttribute("src", `offsets/${window.fw_str}.js`);
+  fwScript.setAttribute("src", `offsets/${window.fw_str}.js`);
+}
