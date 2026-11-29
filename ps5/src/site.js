@@ -507,7 +507,7 @@ if (cacheChip) {
 
     if ("caches" in window) {
       try {
-        const cache = await caches.open("lonely-ps5-v4.8-god-of-war");
+        const cache = await caches.open("lonely-ps5-v4.9-god-of-war");
         const urlsToCache = [
           "./",
           "./index.html",
@@ -526,7 +526,7 @@ if (cacheChip) {
           "./src/utils/syscalls.js",
           "./src/utils/rop_slave.js",
           "./payloads/kstuff.elf",
-          "./payloads/kstuff-1.15-dr-test3-stable.elf",
+          "./payloads/kstuff-1.15-dr-test6-stable.elf",
           "./payloads/nexHEN.elf",
           "./payloads/zftpd-ps5.elf",
           "./payloads/MemDBG-ps5.elf",

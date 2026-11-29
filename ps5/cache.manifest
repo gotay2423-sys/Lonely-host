@@ -1,5 +1,5 @@
 CACHE MANIFEST
-# Lonely Host PS5 Offline Cache v4.8 - Full Torso Kratos Crest & UI Polish
+# Lonely Host PS5 Offline Cache v4.9 - kstuff 1.15-dr-test6-stable
 # 2026-11-29
 
 CACHE:
@@ -52,7 +52,7 @@ offsets/13.40.js
 offsets/13.42.js
 offsets/13.60.js
 payloads/kstuff.elf
-payloads/kstuff-1.15-dr-test3-stable.elf
+payloads/kstuff-1.15-dr-test6-stable.elf
 payloads/nexHEN.elf
 payloads/zftpd-ps5.elf
 payloads/MemDBG-ps5.elf
