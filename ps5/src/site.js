@@ -507,10 +507,12 @@ if (cacheChip) {
 
     if ("caches" in window) {
       try {
-        const cache = await caches.open("lonely-ps5-v2.7");
+        const cache = await caches.open("lonely-ps5-v4.7-god-of-war");
         const urlsToCache = [
           "./",
           "./index.html",
+          "./gow_bg.jpg",
+          "./kratos_crest.png",
           "./prestige.jpg",
           "./src/firmware.js",
           "./src/main.js",
@@ -536,6 +538,9 @@ if (cacheChip) {
           "./payloads/elfldr-ps5-1360.elf",
           "./payloads/kexp_2026_05_25.bin"
         ];
+        if (window.fw_str) {
+          urlsToCache.push(`./offsets/${window.fw_str}.js`);
+        }
         let count = 0;
         for (const u of urlsToCache) {
           try {
@@ -581,11 +586,11 @@ if (resetCacheBtn) {
       }
 
       // 3. Clear storage (preserve auto-run setting)
-      const autoJbPref = localStorage.getItem("lonely_ps5_autojb");
+      const autoJbPref = localStorage.getItem("lonely_auto_run");
       localStorage.clear();
       sessionStorage.clear();
       if (autoJbPref !== null) {
-        localStorage.setItem("lonely_ps5_autojb", autoJbPref);
+        localStorage.setItem("lonely_auto_run", autoJbPref);
       }
 
       if (resetCacheText) resetCacheText.textContent = "CLEARED!";
@@ -619,7 +624,7 @@ const OPACITY_PRESETS = [
   { label: "90% (SOLID)", panelOpacity: "0.90", bgDim: "0.75" }
 ];
 
-let currentOpacityIdx = 1; // Default to 40% Balanced for great art visibility
+let currentOpacityIdx = 0; // Default to 20% (CRYSTAL) for crystal-clear art visibility
 
 function applyOpacityPreset(idx, save = true) {
   currentOpacityIdx = (idx + OPACITY_PRESETS.length) % OPACITY_PRESETS.length;
@@ -635,16 +640,16 @@ function applyOpacityPreset(idx, save = true) {
   }
 
   if (save) {
-    localStorage.setItem("lonely_panel_opacity_idx", String(currentOpacityIdx));
+    localStorage.setItem("lonely_panel_opacity_idx_v2", String(currentOpacityIdx));
   }
 }
 
-// Load saved opacity preference
-const savedOpacityIdx = localStorage.getItem("lonely_panel_opacity_idx");
+// Load saved opacity preference (v2 defaults to 0 = 20% Crystal)
+const savedOpacityIdx = localStorage.getItem("lonely_panel_opacity_idx_v2");
 if (savedOpacityIdx !== null && !isNaN(parseInt(savedOpacityIdx, 10))) {
   applyOpacityPreset(parseInt(savedOpacityIdx, 10), false);
 } else {
-  applyOpacityPreset(1, false);
+  applyOpacityPreset(0, false);
 }
 
 if (glassToggleBtn) {
@@ -672,6 +677,14 @@ function initCustomPayloadDrop() {
 
   async function handleFile(file) {
     if (!file) return;
+    updateStatus(`Probing ELFLDR :9021 for ${file.name}...`);
+    const probe = await probeElfLoader(true);
+    if (!probe.online) {
+      updateStatus(`Not ready: ${probe.reason}`, true);
+      writeLog(`[Valkyrie Forge] Pre-flight probe failed: ${probe.reason}`, "error");
+      return;
+    }
+
     updateStatus(`Forging ${file.name} (${Math.round(file.size / 1024)} KB)...`);
     writeLog(`[Valkyrie Forge] Reading custom payload: ${file.name}...`, "info");
     

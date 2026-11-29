@@ -11,11 +11,21 @@ const supportedFirmware = [
 ];
 const firmwareUserAgent = navigator.userAgent;
 const firmwareMatch = /PlayStation 5\/(\d+\.\d+)/.exec(firmwareUserAgent);
-const firmwareVersion = firmwareMatch ? firmwareMatch[1] : "";
+const detectedVersion = firmwareMatch ? firmwareMatch[1] : "";
+let fwOverride = null;
+try {
+  fwOverride = localStorage.getItem("lonely_fw_override");
+} catch (_) {}
+const hasValidOverride = !!(fwOverride && supportedFirmware.includes(fwOverride));
+const firmwareVersion = hasValidOverride ? fwOverride : detectedVersion;
 
 window.fw_str = firmwareVersion;
 window.firmware = {
   rejection() {
+    if (hasValidOverride) {
+      return null;
+    }
+
     if (!firmwareUserAgent.includes("PlayStation 5")) {
       return "PlayStation 5 Required";
     }

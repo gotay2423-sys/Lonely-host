@@ -13,6 +13,14 @@ PAYLOAD_DIR = ROOT / "ps5" / "payloads"
 
 def local_ip():
     try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("8.8.8.8", 80))
+            ip = s.getsockname()[0]
+            if ip:
+                return ip
+    except Exception:
+        pass
+    try:
         output = subprocess.check_output(
             ["ipconfig"],
             text=True,
@@ -142,7 +150,6 @@ if __name__ == "__main__":
     print("==================================================")
     print(f"[*] Hub URL        : http://{ip}:{PORT}/")
     print(f"[*] PS5 Exploit    : http://{ip}:{PORT}/ps5/")
-    print(f"[*] PS4 Exploit    : http://{ip}:{PORT}/ps4/")
     print(f"[*] PS5 Payloads   : {PAYLOAD_DIR}")
     payloads = [f.name for f in sorted(PAYLOAD_DIR.glob("*.elf")) if f.is_file()]
     print(f"[*] Ready Payloads : {', '.join(payloads) if payloads else 'None'}")

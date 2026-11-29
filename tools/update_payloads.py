@@ -16,7 +16,7 @@ import urllib.request
 
 API = "https://api.github.com"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PAYLOAD_DIR = os.path.join(ROOT, "payloads")
+PAYLOAD_DIR = os.path.join(ROOT, "ps5", "payloads")
 MANIFEST = os.path.join(PAYLOAD_DIR, "manifest.json")
 
 SOURCES = [
