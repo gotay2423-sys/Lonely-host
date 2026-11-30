@@ -1,5 +1,5 @@
 CACHE MANIFEST
-# Lonely Host PS5 Offline Cache v5.0 - Added NanoDNS and Payload Manager
+# Lonely Host PS5 Offline Cache v5.1 - Official kstuff Release
 # 2026-11-29
 
 CACHE:
@@ -52,7 +52,6 @@ offsets/13.40.js
 offsets/13.42.js
 offsets/13.60.js
 payloads/kstuff.elf
-payloads/kstuff-1.15-dr-test6-stable.elf
 payloads/nexHEN.elf
 payloads/zftpd-ps5.elf
 payloads/MemDBG-ps5.elf
