@@ -507,7 +507,7 @@ if (cacheChip) {
 
     if ("caches" in window) {
       try {
-        const cache = await caches.open("lonely-ps5-v4.9-god-of-war");
+        const cache = await caches.open("lonely-ps5-v5.0-god-of-war");
         const urlsToCache = [
           "./",
           "./index.html",
@@ -535,6 +535,8 @@ if (cacheChip) {
           "./payloads/websrv-ps5.elf",
           "./payloads/gdbsrv-ps5.elf",
           "./payloads/betterlan-ps5.elf",
+          "./payloads/nanodns.elf",
+          "./payloads/pldmgr_v0.6.4.elf",
           "./payloads/elfldr-ps5-1360.elf",
           "./payloads/kexp_2026_05_25.bin"
         ];
