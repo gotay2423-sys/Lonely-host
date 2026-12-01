@@ -797,15 +797,11 @@
       text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
     }
 
-    /* God of War Favor Success Notification Popup */
+    /* God of War Favor Success Notification Banner (in-flow so PS5 WebKit always renders text) */
     #jb-success-popup {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      z-index: 99999;
-      max-width: 420px;
-      width: calc(100% - 48px);
       display: none;
+      width: 100%;
+      margin: 0 0 16px 0;
     }
 
     #jb-success-popup.jb-popup-show {
@@ -813,73 +809,68 @@
     }
 
     .jb-popup-card {
-      position: relative;
-      display: table !important;
-      padding: 14px 18px;
-      background: #140d14 !important;
-      border: 2px solid #d4af37 !important;
-      border-radius: 16px;
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.95) !important;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
+      background: #140d14;
+      border: 2px solid #d4af37;
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
       cursor: pointer;
       box-sizing: border-box;
       width: 100%;
     }
 
     .jb-popup-img {
-      display: table-cell;
-      vertical-align: middle;
-      width: 48px;
-      height: 48px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       object-fit: cover;
       border: 2px solid #d4af37;
+      flex-shrink: 0;
     }
 
     .jb-popup-content {
-      display: table-cell !important;
-      vertical-align: middle !important;
-      padding-left: 14px !important;
-      padding-right: 10px !important;
-      width: 100% !important;
+      flex: 1 1 auto;
+      display: block;
     }
 
     .jb-popup-badge {
-      display: block !important;
-      font-size: 11px !important;
-      font-weight: 800 !important;
-      letter-spacing: 1.2px !important;
-      color: #f5d77f !important;
-      text-transform: uppercase !important;
-      font-family: Arial, Helvetica, sans-serif !important;
-      margin-bottom: 3px !important;
-      line-height: 1.2 !important;
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: #f5d77f;
+      text-transform: uppercase;
+      font-family: Arial, Helvetica, sans-serif;
+      margin-bottom: 2px;
+      line-height: 1.2;
     }
 
     .jb-popup-title {
-      display: block !important;
-      font-family: Arial, Helvetica, sans-serif !important;
-      font-size: 16px !important;
-      font-weight: 800 !important;
-      letter-spacing: 0.4px !important;
-      color: #ffffff !important;
-      line-height: 1.25 !important;
+      display: block;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #ffffff;
+      line-height: 1.25;
     }
 
     .jb-popup-subtitle {
-      display: block !important;
-      font-size: 12px !important;
-      font-weight: 600 !important;
-      color: #00f0ff !important;
-      margin-top: 3px !important;
-      letter-spacing: 0.3px !important;
-      font-family: Arial, Helvetica, sans-serif !important;
-      line-height: 1.25 !important;
-      word-break: break-word !important;
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #00f0ff;
+      margin-top: 2px;
+      letter-spacing: 0.3px;
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.25;
+      word-break: break-word;
     }
 
     .jb-popup-close {
-      display: table-cell;
-      vertical-align: top;
       background: transparent;
       border: none;
       color: rgba(255, 255, 255, 0.75);
@@ -888,6 +879,7 @@
       cursor: pointer;
       padding: 0 4px;
       line-height: 1;
+      flex-shrink: 0;
     }
 
     .jb-popup-close:hover {
@@ -946,19 +938,6 @@
   </style>
 </head>
 <body>
-  <!-- Jailbreak Success Small Popup Message -->
-  <div id="jb-success-popup" role="alert" onclick="closeJbSuccessPopup()">
-    <div class="jb-popup-card">
-      <img src="./kratos_crest.png" alt="Kratos" class="jb-popup-img">
-      <div class="jb-popup-content">
-        <div class="jb-popup-badge">&#9733; FAVOR COMPLETED &#9733;</div>
-        <div class="jb-popup-title">Jailbreak Success!</div>
-        <div class="jb-popup-subtitle">Kernel Conquered &bull; Midgard Secured</div>
-      </div>
-      <button type="button" class="jb-popup-close" onclick="event.stopPropagation(); closeJbSuccessPopup();" aria-label="Close">&times;</button>
-    </div>
-  </div>
-
   <div class="container">
     <div class="top-nav-hub">
       <button type="button" id="glassToggleBtn" class="nav-hub-link glass-btn" title="Click to cycle background glass opacity: 20% Crystal, 40% Balanced, 65% Deep, 90% Solid">&#9680; GLASS: 20% (CRYSTAL)</button>
@@ -1016,6 +995,19 @@
           <span class="toggle-slider"></span>
           <span class="toggle-text">AUTO-RUN ON LOAD</span>
         </label>
+      </div>
+    </div>
+
+    <!-- Jailbreak Success Notification Banner (in-flow) -->
+    <div id="jb-success-popup" role="alert" onclick="closeJbSuccessPopup()">
+      <div class="jb-popup-card">
+        <img src="./kratos_crest.png" alt="Kratos" class="jb-popup-img">
+        <div class="jb-popup-content">
+          <div class="jb-popup-badge">&#9733; FAVOR COMPLETED &#9733;</div>
+          <div class="jb-popup-title">Jailbreak Success!</div>
+          <div class="jb-popup-subtitle">Kernel Conquered &bull; Midgard Secured</div>
+        </div>
+        <button type="button" class="jb-popup-close" onclick="event.stopPropagation(); closeJbSuccessPopup();" aria-label="Close">&times;</button>
       </div>
     </div>
 

@@ -149,11 +149,15 @@ async function probeElfLoader(autoInit = false) {
 
   try {
     const { p, chain } = rop;
-    const sockaddr = p.malloc(0x10);
-    p.write1(sockaddr.add32(0x00), 0x10);
-    p.write1(sockaddr.add32(0x01), 0x02);
-    p.write2(sockaddr.add32(0x02), ((9021 & 0xff) << 8) | ((9021 >>> 8) & 0xff));
-    p.write4(sockaddr.add32(0x04), 0x0100007f); // 127.0.0.1
+    if (!rop._probeSockaddr) {
+      const sockaddr = p.malloc(0x10, 1);
+      p.write1(sockaddr.add32(0x00), 0x10);
+      p.write1(sockaddr.add32(0x01), 0x02);
+      p.write2(sockaddr.add32(0x02), ((9021 & 0xff) << 8) | ((9021 >>> 8) & 0xff));
+      p.write4(sockaddr.add32(0x04), 0x0100007f); // 127.0.0.1
+      rop._probeSockaddr = sockaddr;
+    }
+    const sockaddr = rop._probeSockaddr;
 
     const sockRes = await chain.syscall(SYS_SOCKET, 2, 1, 0);
     const fd = sockRes.low;
@@ -331,12 +335,15 @@ async function sendPayloadViaRop(bytes, payloadName) {
     throw new Error("ROP runtime unavailable. Run the exploit first.");
   }
   const { p, chain } = rop;
-  // sockaddr_in for 127.0.0.1:9021
-  const sockaddr = p.malloc(0x10);
-  p.write1(sockaddr.add32(0x00), 0x10); // len
-  p.write1(sockaddr.add32(0x01), 0x02); // AF_INET
-  p.write2(sockaddr.add32(0x02), ((9021 & 0xff) << 8) | ((9021 >>> 8) & 0xff)); // htons(9021)
-  p.write4(sockaddr.add32(0x04), 0x0100007f); // 127.0.0.1 in network byte order
+  if (!rop._probeSockaddr) {
+    const sa = p.malloc(0x10, 1);
+    p.write1(sa.add32(0x00), 0x10); // len
+    p.write1(sa.add32(0x01), 0x02); // AF_INET
+    p.write2(sa.add32(0x02), ((9021 & 0xff) << 8) | ((9021 >>> 8) & 0xff)); // htons(9021)
+    p.write4(sa.add32(0x04), 0x0100007f); // 127.0.0.1 in network byte order
+    rop._probeSockaddr = sa;
+  }
+  const sockaddr = rop._probeSockaddr;
 
   const sockRes = await chain.syscall(SYS_SOCKET, 2, 1, 0);
   const fd = sockRes.low;
@@ -346,18 +353,20 @@ async function sendPayloadViaRop(bytes, payloadName) {
     const connRes = await chain.syscall(SYS_CONNECT, fd, sockaddr, 0x10);
     if (connRes.low !== 0) throw new Error("Could not connect to 127.0.0.1:9021 (is elfldr running?)");
 
-    // Send payload in 16KB blocks
+    // Send payload in 16KB blocks using direct typed-array copy (zero per-byte ARW overhead)
     const CHUNK_SIZE = 16384;
-    const chunkBuf = p.malloc(CHUNK_SIZE);
+    if (!rop._payloadChunkBuf) {
+      rop._payloadChunkBuf = p.malloc(CHUNK_SIZE, 1);
+    }
+    const chunkBuf = rop._payloadChunkBuf;
     let sent = 0;
     while (sent < bytes.length) {
       const len = Math.min(CHUNK_SIZE, bytes.length - sent);
-      for (let i = 0; i < len; i++) {
-        p.write1(chunkBuf.add32(i), bytes[sent + i]);
-      }
+      chunkBuf.backing.set(bytes.subarray(sent, sent + len));
       const writeRes = await chain.syscall(SYS_WRITE, fd, chunkBuf, len);
-      if (writeRes.low <= 0) throw new Error("Write failed at byte " + sent);
-      sent += len;
+      const written = writeRes.low | 0;
+      if (written <= 0) throw new Error("Write failed at byte " + sent);
+      sent += written;
     }
   } finally {
     await chain.syscall(SYS_CLOSE, fd);
@@ -367,6 +376,8 @@ async function sendPayloadViaRop(bytes, payloadName) {
 
 async function dispatchPayload(payloadName, btn) {
   if (btn) {
+    if (btn.disabled) return;
+    btn.disabled = true;
     btn.dataset.state = "sending";
     btn.textContent = "PROBING...";
   }
@@ -381,6 +392,7 @@ async function dispatchPayload(payloadName, btn) {
       setTimeout(() => {
         btn.dataset.state = "idle";
         btn.textContent = "SEND";
+        btn.disabled = false;
       }, 3000);
     }
     return;
@@ -444,6 +456,7 @@ async function dispatchPayload(payloadName, btn) {
     setTimeout(() => {
       btn.dataset.state = "idle";
       btn.textContent = "SEND";
+      btn.disabled = false;
     }, 3500);
   }
 }
@@ -507,7 +520,7 @@ if (cacheChip) {
 
     if ("caches" in window) {
       try {
-        const cache = await caches.open("lonely-ps5-v5.6-god-of-war");
+        const cache = await caches.open("lonely-ps5-v5.7-god-of-war");
         const urlsToCache = [
           "./",
           "./index.html",
