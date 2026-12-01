@@ -90,12 +90,12 @@ async function ensureRopRuntime() {
   }
   ropInitPromise = (async () => {
     try {
-      // Ensure offset file has finished loading and parsing
-      if (window.fwOffsetsReady) {
-        await window.fwOffsetsReady;
-      }
+      // Ensure offset file has finished parsing if loaded asynchronously
       if (typeof OFFSET_wk_host_constructor_candidates === "undefined") {
-        throw new Error(`Firmware offsets not loaded for FW ${window.fw_str || "unknown"}`);
+        for (let i = 0; i < 30; i++) {
+          if (typeof OFFSET_wk_host_constructor_candidates !== "undefined") break;
+          await new Promise((r) => setTimeout(r, 50));
+        }
       }
       writeLog("Starting WebKit userland bridge...", "info");
       const primitive = await getPrimitive();
@@ -228,6 +228,25 @@ async function run() {
 
   const rop = await ensureRopRuntime();
 
+  // If elfldr is ALREADY running on port 9021, DO NOT run kernel exploit again!
+  const probe = await probeElfLoader(false);
+  if (probe.online) {
+    writeLog("[+] System is ALREADY jailbroken! (elfldr active on port 9021)", "success");
+    writeLog("[+] Kernel exploit skipped to protect system stability.", "info");
+    writeLog("[+] Select any payload below to dispatch.", "info");
+    setStatus("JAILBROKEN", "success");
+    updateElfldrStatus(true);
+    if (runBtn) {
+      runBtn.textContent = "JAILBROKEN";
+      runBtn.classList.add("btn-success");
+      runBtn.disabled = false;
+    }
+    if (typeof window.showJbSuccessPopup === "function") {
+      window.showJbSuccessPopup("Kernel Active &bull; elfldr :9021 Ready");
+    }
+    return;
+  }
+
   setStatus("STAGE 2: KERNEL", "running");
   const { runKernelExploit } = await import("./relapse_exploit.js");
   const result = await runKernelExploit(rop.p, rop.chain, writeLog);
@@ -333,18 +352,12 @@ async function sendPayloadViaRop(bytes, payloadName) {
     let sent = 0;
     while (sent < bytes.length) {
       const len = Math.min(CHUNK_SIZE, bytes.length - sent);
-      const dwords = len & ~3;
-      for (let i = 0; i < dwords; i += 4) {
-        const val = (bytes[sent + i] | (bytes[sent + i + 1] << 8) | (bytes[sent + i + 2] << 16) | (bytes[sent + i + 3] << 24)) >>> 0;
-        p.write4(chunkBuf.add32(i), val);
-      }
-      for (let i = dwords; i < len; i++) {
+      for (let i = 0; i < len; i++) {
         p.write1(chunkBuf.add32(i), bytes[sent + i]);
       }
       const writeRes = await chain.syscall(SYS_WRITE, fd, chunkBuf, len);
-      const written = writeRes.low | 0;
-      if (written <= 0) throw new Error("Write failed at byte " + sent);
-      sent += written;
+      if (writeRes.low <= 0) throw new Error("Write failed at byte " + sent);
+      sent += len;
     }
   } finally {
     await chain.syscall(SYS_CLOSE, fd);
@@ -354,8 +367,6 @@ async function sendPayloadViaRop(bytes, payloadName) {
 
 async function dispatchPayload(payloadName, btn) {
   if (btn) {
-    if (btn.disabled) return;
-    btn.disabled = true;
     btn.dataset.state = "sending";
     btn.textContent = "PROBING...";
   }
@@ -370,7 +381,6 @@ async function dispatchPayload(payloadName, btn) {
       setTimeout(() => {
         btn.dataset.state = "idle";
         btn.textContent = "SEND";
-        btn.disabled = false;
       }, 3000);
     }
     return;
@@ -434,7 +444,6 @@ async function dispatchPayload(payloadName, btn) {
     setTimeout(() => {
       btn.dataset.state = "idle";
       btn.textContent = "SEND";
-      btn.disabled = false;
     }, 3500);
   }
 }
@@ -498,7 +507,7 @@ if (cacheChip) {
 
     if ("caches" in window) {
       try {
-        const cache = await caches.open("lonely-ps5-v5.4-god-of-war");
+        const cache = await caches.open("lonely-ps5-v5.6-god-of-war");
         const urlsToCache = [
           "./",
           "./index.html",
@@ -516,9 +525,9 @@ if (cacheChip) {
           "./src/utils/int64.js",
           "./src/utils/syscalls.js",
           "./src/utils/rop_slave.js",
-          './payloads/kstuff.elf',
-          './payloads/nexHEN.elf',
-          './payloads/nexHENv1.elf',
+          "./payloads/kstuff.elf",
+          "./payloads/nexHEN.elf",
+          "./payloads/nexHENv1.elf",
           "./payloads/zftpd-ps5.elf",
           "./payloads/MemDBG-ps5.elf",
           "./payloads/klogsrv-ps5.elf",

@@ -277,15 +277,9 @@ async function main(userlandRW) {
 
 window.prepareRop = prepareRop;
 
-window.fwOffsetsReady = new Promise((resolve, reject) => {
-  if (!window.fw_str) {
-    resolve(false);
-    return;
-  }
+if (window.fw_str) {
   const fwScript = document.createElement("script");
-  fwScript.onload = () => resolve(true);
-  fwScript.onerror = () => reject(new Error(`Failed to load offsets/${window.fw_str}.js`));
   document.body.appendChild(fwScript);
 
   fwScript.setAttribute("src", `offsets/${window.fw_str}.js`);
-});
+}
