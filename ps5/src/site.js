@@ -331,7 +331,6 @@ async function sendPayloadViaRop(bytes, payloadName) {
     const CHUNK_SIZE = 16384;
     const chunkBuf = p.malloc(CHUNK_SIZE);
     let sent = 0;
-    let chunkCount = 0;
     while (sent < bytes.length) {
       const len = Math.min(CHUNK_SIZE, bytes.length - sent);
       const dwords = len & ~3;
@@ -346,9 +345,6 @@ async function sendPayloadViaRop(bytes, payloadName) {
       const written = writeRes.low | 0;
       if (written <= 0) throw new Error("Write failed at byte " + sent);
       sent += written;
-      if ((++chunkCount & 15) === 0) {
-        await new Promise((r) => setTimeout(r, 0));
-      }
     }
   } finally {
     await chain.syscall(SYS_CLOSE, fd);
@@ -502,7 +498,7 @@ if (cacheChip) {
 
     if ("caches" in window) {
       try {
-        const cache = await caches.open("lonely-ps5-v5.5-god-of-war");
+        const cache = await caches.open("lonely-ps5-v5.4-god-of-war");
         const urlsToCache = [
           "./",
           "./index.html",
