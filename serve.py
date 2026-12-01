@@ -146,7 +146,7 @@ if __name__ == "__main__":
 
     ip = local_ip()
     print("==================================================")
-    print("      LONELY — UNIFIED PLAYSTATION EXPLOIT HUB    ")
+    print("            LONELY — PLAYSTATION 5 HOST           ")
     print("==================================================")
     print(f"[*] Hub URL        : http://{ip}:{PORT}/")
     print(f"[*] PS5 Exploit    : http://{ip}:{PORT}/ps5/")

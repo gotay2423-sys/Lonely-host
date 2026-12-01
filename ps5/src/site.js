@@ -90,12 +90,12 @@ async function ensureRopRuntime() {
   }
   ropInitPromise = (async () => {
     try {
-      // Ensure offset file has finished parsing if loaded asynchronously
+      // Ensure offset file has finished loading and parsing
+      if (window.fwOffsetsReady) {
+        await window.fwOffsetsReady;
+      }
       if (typeof OFFSET_wk_host_constructor_candidates === "undefined") {
-        for (let i = 0; i < 30; i++) {
-          if (typeof OFFSET_wk_host_constructor_candidates !== "undefined") break;
-          await new Promise((r) => setTimeout(r, 50));
-        }
+        throw new Error(`Firmware offsets not loaded for FW ${window.fw_str || "unknown"}`);
       }
       writeLog("Starting WebKit userland bridge...", "info");
       const primitive = await getPrimitive();
@@ -227,25 +227,6 @@ async function run() {
   writeLog(`Firmware: ${window.fw_str}`, "info");
 
   const rop = await ensureRopRuntime();
-
-  // If elfldr is ALREADY running on port 9021, DO NOT run kernel exploit again!
-  const probe = await probeElfLoader(false);
-  if (probe.online) {
-    writeLog("[+] System is ALREADY jailbroken! (elfldr active on port 9021)", "success");
-    writeLog("[+] Kernel exploit skipped to protect system stability.", "info");
-    writeLog("[+] Select any payload below to dispatch.", "info");
-    setStatus("JAILBROKEN", "success");
-    updateElfldrStatus(true);
-    if (runBtn) {
-      runBtn.textContent = "JAILBROKEN";
-      runBtn.classList.add("btn-success");
-      runBtn.disabled = false;
-    }
-    if (typeof window.showJbSuccessPopup === "function") {
-      window.showJbSuccessPopup("Kernel Active &bull; elfldr :9021 Ready");
-    }
-    return;
-  }
 
   setStatus("STAGE 2: KERNEL", "running");
   const { runKernelExploit } = await import("./relapse_exploit.js");
@@ -507,7 +488,7 @@ if (cacheChip) {
 
     if ("caches" in window) {
       try {
-        const cache = await caches.open("lonely-ps5-v5.1-god-of-war");
+        const cache = await caches.open("lonely-ps5-v5.2-god-of-war");
         const urlsToCache = [
           "./",
           "./index.html",
