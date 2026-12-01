@@ -1,5 +1,5 @@
 CACHE MANIFEST
-# Lonely Host PS5 Offline Cache v5.2 - PS5-only cleanup & direct Stage 1->2
+# Lonely Host PS5 Offline Cache v5.3 - Fix popup text rendering
 # 2026-11-30
 
 CACHE:
@@ -53,6 +53,7 @@ offsets/13.42.js
 offsets/13.60.js
 payloads/kstuff.elf
 payloads/nexHEN.elf
+payloads/nexHENv1.elf
 payloads/zftpd-ps5.elf
 payloads/MemDBG-ps5.elf
 payloads/klogsrv-ps5.elf

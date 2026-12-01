@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lonely-ps5-v5.2-god-of-war';
+const CACHE_NAME = 'lonely-ps5-v5.3-god-of-war';
 
 const ASSETS_TO_CACHE = [
   './',
@@ -54,6 +54,7 @@ const ASSETS_TO_CACHE = [
   // Payloads
   './payloads/kstuff.elf',
   './payloads/nexHEN.elf',
+  './payloads/nexHENv1.elf',
   './payloads/zftpd-ps5.elf',
   './payloads/MemDBG-ps5.elf',
   './payloads/klogsrv-ps5.elf',

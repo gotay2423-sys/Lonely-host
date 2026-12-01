@@ -333,12 +333,18 @@ async function sendPayloadViaRop(bytes, payloadName) {
     let sent = 0;
     while (sent < bytes.length) {
       const len = Math.min(CHUNK_SIZE, bytes.length - sent);
-      for (let i = 0; i < len; i++) {
+      const dwords = len & ~3;
+      for (let i = 0; i < dwords; i += 4) {
+        const val = (bytes[sent + i] | (bytes[sent + i + 1] << 8) | (bytes[sent + i + 2] << 16) | (bytes[sent + i + 3] << 24)) >>> 0;
+        p.write4(chunkBuf.add32(i), val);
+      }
+      for (let i = dwords; i < len; i++) {
         p.write1(chunkBuf.add32(i), bytes[sent + i]);
       }
       const writeRes = await chain.syscall(SYS_WRITE, fd, chunkBuf, len);
-      if (writeRes.low <= 0) throw new Error("Write failed at byte " + sent);
-      sent += len;
+      const written = writeRes.low | 0;
+      if (written <= 0) throw new Error("Write failed at byte " + sent);
+      sent += written;
     }
   } finally {
     await chain.syscall(SYS_CLOSE, fd);
@@ -348,6 +354,8 @@ async function sendPayloadViaRop(bytes, payloadName) {
 
 async function dispatchPayload(payloadName, btn) {
   if (btn) {
+    if (btn.disabled) return;
+    btn.disabled = true;
     btn.dataset.state = "sending";
     btn.textContent = "PROBING...";
   }
@@ -362,6 +370,7 @@ async function dispatchPayload(payloadName, btn) {
       setTimeout(() => {
         btn.dataset.state = "idle";
         btn.textContent = "SEND";
+        btn.disabled = false;
       }, 3000);
     }
     return;
@@ -425,6 +434,7 @@ async function dispatchPayload(payloadName, btn) {
     setTimeout(() => {
       btn.dataset.state = "idle";
       btn.textContent = "SEND";
+      btn.disabled = false;
     }, 3500);
   }
 }
@@ -488,7 +498,7 @@ if (cacheChip) {
 
     if ("caches" in window) {
       try {
-        const cache = await caches.open("lonely-ps5-v5.2-god-of-war");
+        const cache = await caches.open("lonely-ps5-v5.3-god-of-war");
         const urlsToCache = [
           "./",
           "./index.html",
@@ -506,8 +516,9 @@ if (cacheChip) {
           "./src/utils/int64.js",
           "./src/utils/syscalls.js",
           "./src/utils/rop_slave.js",
-          "./payloads/kstuff.elf",
-          "./payloads/nexHEN.elf",
+          './payloads/kstuff.elf',
+          './payloads/nexHEN.elf',
+          './payloads/nexHENv1.elf',
           "./payloads/zftpd-ps5.elf",
           "./payloads/MemDBG-ps5.elf",
           "./payloads/klogsrv-ps5.elf",

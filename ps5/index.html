@@ -805,16 +805,11 @@
       z-index: 99999;
       max-width: 420px;
       width: calc(100% - 48px);
-      pointer-events: none;
-      opacity: 0;
-      transform: translateY(20px) scale(0.95);
-      transition: opacity 0.35s ease, transform 0.35s ease;
+      display: none;
     }
 
     #jb-success-popup.jb-popup-show {
-      opacity: 1 !important;
-      transform: translateY(0) scale(1) !important;
-      pointer-events: auto !important;
+      display: block !important;
     }
 
     .jb-popup-card {
@@ -845,7 +840,6 @@
 
     .jb-popup-content {
       flex: 1 1 auto !important;
-      min-width: 0 !important;
       display: block !important;
       overflow: visible !important;
     }
@@ -957,9 +951,9 @@
     <div class="jb-popup-card">
       <img src="./kratos_crest.png" alt="Kratos" class="jb-popup-img">
       <div class="jb-popup-content">
-        <span class="jb-popup-badge">&#9733; FAVOR COMPLETED &#9733;</span>
-        <span class="jb-popup-title">Jailbreak Success!</span>
-        <span class="jb-popup-subtitle">Kernel Conquered &bull; Midgard Secured</span>
+        <div class="jb-popup-badge">&#9733; FAVOR COMPLETED &#9733;</div>
+        <div class="jb-popup-title">Jailbreak Success!</div>
+        <div class="jb-popup-subtitle">Kernel Conquered &bull; Midgard Secured</div>
       </div>
       <button type="button" class="jb-popup-close" onclick="event.stopPropagation(); closeJbSuccessPopup();" aria-label="Close">&times;</button>
     </div>
@@ -1090,6 +1084,15 @@
             <div class="p-desc">Homebrew Enabler &amp; Debug Settings <span style="display:block; color:#f5d77f; font-size:9.5px; margin-top:3px;">&#9888; Requires compatible FW kernel offsets</span></div>
           </div>
           <button class="btn-send btn-featured" data-payload="nexHEN.elf">SEND</button>
+        </div>
+
+        <div class="payload-card card-featured" data-realm="midgard">
+          <div class="p-info">
+            <span class="realm-tag crimson">Midgard &bull; System</span>
+            <div class="p-name">nexHEN v1</div>
+            <div class="p-desc">Homebrew Enabler v1 &amp; Debug Settings <span style="display:block; color:#f5d77f; font-size:9.5px; margin-top:3px;">&#9888; Requires compatible FW kernel offsets</span></div>
+          </div>
+          <button class="btn-send btn-featured" data-payload="nexHENv1.elf">SEND</button>
         </div>
 
         <div class="payload-card" data-realm="alfheim">
