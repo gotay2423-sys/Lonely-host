@@ -498,7 +498,7 @@ if (cacheChip) {
 
     if ("caches" in window) {
       try {
-        const cache = await caches.open("lonely-ps5-v5.3-god-of-war");
+        const cache = await caches.open("lonely-ps5-v5.4-god-of-war");
         const urlsToCache = [
           "./",
           "./index.html",

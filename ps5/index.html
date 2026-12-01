@@ -814,75 +814,75 @@
 
     .jb-popup-card {
       position: relative;
-      display: flex !important;
-      align-items: center;
+      display: table !important;
       padding: 14px 18px;
       background: #140d14 !important;
-      background: rgba(20, 13, 20, 0.98) !important;
       border: 2px solid #d4af37 !important;
       border-radius: 16px;
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.95), 0 0 25px rgba(212, 175, 55, 0.6) !important;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.95) !important;
       cursor: pointer;
       box-sizing: border-box;
       width: 100%;
     }
 
     .jb-popup-img {
+      display: table-cell;
+      vertical-align: middle;
       width: 48px;
       height: 48px;
       border-radius: 50%;
       object-fit: cover;
       border: 2px solid #d4af37;
-      box-shadow: 0 0 12px rgba(212, 175, 55, 0.8);
-      flex-shrink: 0;
-      margin-right: 14px;
     }
 
     .jb-popup-content {
-      flex: 1 1 auto !important;
-      display: block !important;
-      overflow: visible !important;
+      display: table-cell !important;
+      vertical-align: middle !important;
+      padding-left: 14px !important;
+      padding-right: 10px !important;
+      width: 100% !important;
     }
 
     .jb-popup-badge {
       display: block !important;
-      font-size: 10.5px !important;
+      font-size: 11px !important;
       font-weight: 800 !important;
-      letter-spacing: 1.5px !important;
+      letter-spacing: 1.2px !important;
       color: #f5d77f !important;
       text-transform: uppercase !important;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-      margin-bottom: 2px !important;
-      text-shadow: 0 0 8px rgba(212, 175, 55, 0.7);
+      font-family: Arial, Helvetica, sans-serif !important;
+      margin-bottom: 3px !important;
+      line-height: 1.2 !important;
     }
 
     .jb-popup-title {
       display: block !important;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-      font-size: 15px !important;
+      font-family: Arial, Helvetica, sans-serif !important;
+      font-size: 16px !important;
       font-weight: 800 !important;
-      letter-spacing: 0.6px !important;
+      letter-spacing: 0.4px !important;
       color: #ffffff !important;
       line-height: 1.25 !important;
-      text-shadow: 0 0 10px rgba(212, 175, 55, 0.8);
     }
 
     .jb-popup-subtitle {
       display: block !important;
-      font-size: 11.5px !important;
+      font-size: 12px !important;
       font-weight: 600 !important;
       color: #00f0ff !important;
       margin-top: 3px !important;
-      letter-spacing: 0.5px !important;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+      letter-spacing: 0.3px !important;
+      font-family: Arial, Helvetica, sans-serif !important;
+      line-height: 1.25 !important;
       word-break: break-word !important;
-      text-shadow: 0 0 6px rgba(0, 240, 255, 0.4);
     }
 
     .jb-popup-close {
+      display: table-cell;
+      vertical-align: top;
       background: transparent;
       border: none;
-      color: rgba(255, 255, 255, 0.6);
+      color: rgba(255, 255, 255, 0.75);
       font-size: 22px;
       font-weight: bold;
       cursor: pointer;
