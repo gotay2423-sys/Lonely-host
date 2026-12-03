@@ -1,0 +1,15 @@
+CACHE MANIFEST
+# Lonely Hub offline cache v5.9 - 127.0.0.1 DNS compatible
+# 2026-12-03
+
+CACHE:
+index.html
+gow_bg.jpg
+kratos_crest.png
+
+# Query-string hub variants resolve to the cached hub when offline.
+FALLBACK:
+index.html index.html
+
+NETWORK:
+*

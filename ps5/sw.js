@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lonely-ps5-v5.8-god-of-war';
+const CACHE_NAME = 'lonely-ps5-v5.9-god-of-war';
 
 const ASSETS_TO_CACHE = [
   './',
@@ -109,7 +109,7 @@ self.addEventListener('fetch', (event) => {
         }
         return networkResponse;
       }).catch(() => {
-        return caches.match('./index.html').then((cached) => cached || caches.match('./'));
+        return caches.match('./index.html', { ignoreSearch: true }).then((cached) => cached || caches.match('./'));
       })
     );
     return;
@@ -133,7 +133,7 @@ self.addEventListener('fetch', (event) => {
       });
     }).catch(() => {
       if (event.request.mode === 'navigate') {
-        return caches.match('./index.html');
+        return caches.match('./index.html', { ignoreSearch: true });
       }
     })
   );

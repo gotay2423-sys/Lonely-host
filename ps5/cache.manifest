@@ -1,6 +1,6 @@
 CACHE MANIFEST
-# Lonely Host PS5 Offline Cache v5.8 - Remove pre-Stage-2 socket probe
-# 2026-12-01
+# Lonely Host PS5 Offline Cache v5.9 - query-string fallback for 127.0.0.1 DNS
+# 2026-12-03
 
 CACHE:
 index.html
@@ -65,6 +65,11 @@ payloads/nanodns.elf
 payloads/pldmgr_v0.6.4.elf
 payloads/elfldr-ps5-1360.elf
 payloads/kexp_2026_05_25.bin
+
+# Any index.html query-string variant (e.g. ?realm=midgard&v=5.8) resolves to the
+# cached index.html when offline / under 127.0.0.1 DNS.
+FALLBACK:
+index.html index.html
 
 NETWORK:
 *
