@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lonely-ps5-v5.9-god-of-war';
+const CACHE_NAME = 'lonely-ps5-v6.0-god-of-war';
 
 const ASSETS_TO_CACHE = [
   './',
@@ -65,7 +65,8 @@ const ASSETS_TO_CACHE = [
   './payloads/nanodns.elf',
   './payloads/pldmgr_v0.6.4.elf',
   './payloads/elfldr-ps5-1360.elf',
-  './payloads/kexp_2026_05_25.bin'
+  './payloads/kexp_2026_05_25.bin',
+  './payloads/ps5-discord-ng.elf'
 ];
 
 self.addEventListener('install', (event) => {
