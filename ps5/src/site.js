@@ -80,6 +80,22 @@ function writeEvent(name, detail, type) {
 window.writeLog = writeLog;
 window.jb = { mark: writeEvent };
 
+// Surface uncaught failures in the console panel instead of losing them.
+window.addEventListener("error", (event) => {
+  if (!event) return;
+  const detail = event.message || "uncaught error";
+  const where = event.filename ? ` @ ${event.filename}:${event.lineno}:${event.colno}` : "";
+  const stack = event.error && event.error.stack ? `\n${event.error.stack}` : "";
+  writeLog(`Uncaught: ${detail}${where}${stack}`, "error");
+});
+
+window.addEventListener("unhandledrejection", (event) => {
+  const reason = event && event.reason;
+  const detail = reason && reason.message ? reason.message : String(reason);
+  const stack = reason && reason.stack ? `\n${reason.stack}` : "";
+  writeLog(`Unhandled rejection: ${detail}${stack}`, "error");
+});
+
 let ropInitPromise = null;
 async function ensureRopRuntime() {
   if (window.ropRuntime && window.ropRuntime.p && window.ropRuntime.chain) {

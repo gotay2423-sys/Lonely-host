@@ -454,7 +454,7 @@ window.KRW = {
   },
 
   walkCounter: { addr: 0x03d670b8, mib: [9, 7] },
-  nodeMutex: 0x03b77e20,
+  nodeMutex: 0x1af9f38,
   rodataProbe: { rva: 0x011a7987, text: "_aio_submit_cmd\0_aio_multi_wait" },
 
   aio: {
