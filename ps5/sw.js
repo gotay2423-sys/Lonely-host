@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lonely-ps5-v6.1-god-of-war';
+const CACHE_NAME = 'lonely-ps5-v6.2-god-of-war';
 
 const ASSETS_TO_CACHE = [
   './',
@@ -69,15 +69,30 @@ const ASSETS_TO_CACHE = [
   './payloads/ps5-discord-ng.elf'
 ];
 
+// The single authoritative asset list lives here; the page never keeps its own copy.
+async function fillCache() {
+  const cache = await caches.open(CACHE_NAME);
+  await Promise.allSettled(
+    ASSETS_TO_CACHE.map((url) =>
+      cache.add(url).catch((err) => console.warn(`Failed to cache ${url}:`, err))
+    )
+  );
+  return (await cache.keys()).length;
+}
+
 self.addEventListener('install', (event) => {
   self.skipWaiting();
+  event.waitUntil(fillCache());
+});
+
+// The cache chip asks the active worker to (re)fill, so a fresh install is not
+// needed and a partially filled cache gets repaired.
+self.addEventListener('message', (event) => {
+  const data = event.data || {};
+  if (data.type !== 'cache-all') return;
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return Promise.allSettled(
-        ASSETS_TO_CACHE.map((url) =>
-          cache.add(url).catch((err) => console.warn(`Failed to cache ${url}:`, err))
-        )
-      );
+    fillCache().then((total) => {
+      if (event.source) event.source.postMessage({ type: 'cache-done', total });
     })
   );
 });

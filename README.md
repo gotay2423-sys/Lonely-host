@@ -12,7 +12,7 @@ Lonely-host is a stabilized, theme-isolated PlayStation 5 (Prospero / FreeBSD) W
 ### 1. Client-Side Stability & WebKit Execution Flow
 - **Main-Thread & Heap Stability:** Upstream hosts frequently locked up PS5 WebKit due to uncoordinated DOM reflows, heavy synchronous scripts, and race conditions during JavaScriptCore (JSC) heap setup.
 - **Refactored Execution Pipeline:** The client-side execution flow (`ps5/src/main.js`, `ps5/src/webkit.js`, `ps5/src/kexp.js`, `ps5/src/site.js`) was stabilized to prevent UI blocking during heap spraying and `aio_multi_wait` UAF races, virtually eliminating browser freezes and console panics.
-- **Offline Caching:** Uses `ps5/cache.manifest` and `ps5/sw.js` with versioned cache invalidation so payload updates and UI fixes propagate cleanly without stale asset conflicts.
+- **Offline Caching:** Uses a versioned service worker (`ps5/sw.js` `CACHE_NAME`) as the single offline layer, so payload updates and UI fixes propagate cleanly without stale asset conflicts.
 
 ### 2. Decoupled Custom Theme Architecture
 - **UI/Logic Isolation:** Custom visual themes—including the **God of War Ragnarok Edition** (`ps5/index.html`) and **GTA** themes—are strictly decoupled from the core exploit and payload dispatch scripts.
@@ -33,8 +33,7 @@ Lonely-host/
 ├── README.md               # Project documentation
 └── ps5/
     ├── index.html          # God of War Edition PS5 exploit UI & Armory
-    ├── cache.manifest      # Offline AppCache manifest
-    ├── sw.js               # Service Worker for offline caching
+    ├── sw.js               # Service Worker: the only offline cache layer
     ├── offsets/            # Firmware-specific kernel & WebKit offset maps
     ├── payloads/           # Staged ELF/BIN payloads (nexHEN, kstuff, etc.)
     └── src/

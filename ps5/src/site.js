@@ -457,109 +457,105 @@ document.querySelectorAll(".btn-send").forEach((btn) => {
   });
 });
 
-/* ---------- Offline Cache System (Service Worker & Cache API) ---------- */
-async function initOfflineCache() {
-  if ("serviceWorker" in navigator) {
-    try {
-      const reg = await navigator.serviceWorker.register("./sw.js");
-      if (reg.active) {
-        if (cacheLed) cacheLed.className = "led led-green";
-        if (cacheText) cacheText.textContent = "CACHE: READY (OFFLINE)";
-      }
-      reg.addEventListener("updatefound", () => {
-        const worker = reg.installing;
-        worker.addEventListener("statechange", () => {
-          if (worker.state === "installed" && navigator.serviceWorker.controller) {
-            writeLog("Offline cache updated! Host is ready for offline use.", "success");
-            if (cacheLed) cacheLed.className = "led led-green";
-            if (cacheText) cacheText.textContent = "CACHE: READY (OFFLINE)";
-          }
-        });
-      });
-    } catch (e) {
-      console.warn("ServiceWorker registration:", e);
-    }
-  }
+/* ---------- Offline Cache System (Service Worker only) ---------- */
+let swRegistration = null;
 
-  // AppCache fallback for older PS5 WebKit
-  if (window.applicationCache) {
-    window.applicationCache.addEventListener("updateready", () => {
-      if (window.applicationCache.status === window.applicationCache.UPDATEREADY) {
-        window.applicationCache.swapCache();
-        writeLog("AppCache updated for offline use.", "success");
-        if (cacheLed) cacheLed.className = "led led-green";
-        if (cacheText) cacheText.textContent = "CACHE: READY (OFFLINE)";
-      }
-    });
-    if (window.applicationCache.status === window.applicationCache.IDLE) {
-      if (cacheLed) cacheLed.className = "led led-green";
-      if (cacheText) cacheText.textContent = "CACHE: READY (OFFLINE)";
+function cacheLedState(state) {
+  if (cacheLed) cacheLed.className = "led led-" + state;
+}
+
+async function countCachedEntries() {
+  if (!("caches" in window)) return 0;
+  const names = (await caches.keys()).filter((key) => key.indexOf("lonely-ps5-") === 0);
+  let total = 0;
+  for (const name of names) {
+    const cache = await caches.open(name);
+    total += (await cache.keys()).length;
+  }
+  return total;
+}
+
+// Wait until the worker stops adding entries, so the count is not a partial read.
+async function settleCachedEntries(timeoutMs = 60000) {
+  const started = Date.now();
+  let last = -1;
+  let stableSince = Date.now();
+  for (;;) {
+    const total = await countCachedEntries();
+    if (total !== last) {
+      last = total;
+      stableSince = Date.now();
+    } else if (Date.now() - stableSince > 3000) {
+      return total;
     }
+    if (Date.now() - started > timeoutMs) return total;
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+}
+
+async function initOfflineCache() {
+  if (!("serviceWorker" in navigator)) {
+    writeLog("Service worker unsupported on this userland. No offline cache.", "warn");
+    return;
+  }
+  try {
+    const reg = await navigator.serviceWorker.register("./sw.js");
+    swRegistration = reg;
+    if (reg.active) {
+      const total = await countCachedEntries();
+      cacheLedState("green");
+      if (cacheText) cacheText.textContent = `CACHE: READY (${total} FILES)`;
+    }
+    reg.addEventListener("updatefound", () => {
+      const worker = reg.installing;
+      if (!worker) return;
+      worker.addEventListener("statechange", async () => {
+        if (worker.state !== "installed" || !navigator.serviceWorker.controller) return;
+        const total = await settleCachedEntries();
+        writeLog(`Offline cache updated: ${total} files stored. Host is ready for offline use.`, "success");
+        cacheLedState("green");
+        if (cacheText) cacheText.textContent = `CACHE: READY (${total} FILES)`;
+      });
+    });
+  } catch (e) {
+    console.warn("ServiceWorker registration:", e);
+    writeLog(`Offline cache unavailable: ${e.message}`, "warn");
   }
 }
 
 if (cacheChip) {
   cacheChip.addEventListener("click", async () => {
-    writeLog("Initiating full offline cache download...", "info");
-    if (cacheText) cacheText.textContent = "CACHING...";
-    if (cacheLed) cacheLed.className = "led led-yellow";
-
-    if ("caches" in window) {
-      try {
-        const cache = await caches.open("lonely-ps5-v6.1-god-of-war");
-        const urlsToCache = [
-          "./",
-          "./index.html",
-          "./gow_bg.jpg",
-          "./kratos_crest.png",
-          "./prestige.jpg",
-          "./src/firmware.js",
-          "./src/main.js",
-          "./src/rop.js",
-          "./src/site.js",
-          "./src/webkit.js",
-          "./src/kexp.js",
-          "./src/relapse_exploit.js",
-          "./src/utils/mem.js",
-          "./src/utils/int64.js",
-          "./src/utils/syscalls.js",
-          "./src/utils/rop_slave.js",
-          "./payloads/kstuff.elf",
-          "./payloads/nexHEN.elf",
-          "./payloads/nexHENv1.elf",
-          "./payloads/zftpd-ps5.elf",
-          "./payloads/MemDBG-ps5.elf",
-          "./payloads/klogsrv-ps5.elf",
-          "./payloads/shsrv-ps5.elf",
-          "./payloads/websrv-ps5.elf",
-          "./payloads/gdbsrv-ps5.elf",
-          "./payloads/betterlan-ps5.elf",
-          "./payloads/nanodns.elf",
-          "./payloads/pldmgr_v0.6.4.elf",
-          "./payloads/elfldr-ps5-1360.elf",
-          "./payloads/kexp_2026_05_25.bin",
-          "./payloads/ps5-discord-ng.elf"
-        ];
-        if (window.fw_str) {
-          urlsToCache.push(`./offsets/${window.fw_str}.js`);
-        }
-        let count = 0;
-        for (const u of urlsToCache) {
-          try {
-            await cache.add(u);
-            count++;
-          } catch (_) {}
-        }
-        writeLog(`Offline cache complete: ${count}/${urlsToCache.length} core assets saved.`, "success");
-        if (cacheLed) cacheLed.className = "led led-green";
-        if (cacheText) cacheText.textContent = "CACHE: READY (OFFLINE)";
-      } catch (err) {
-        writeLog(`Caching failed: ${err.message}`, "error");
-        if (cacheLed) cacheLed.className = "led led-red";
-        if (cacheText) cacheText.textContent = "CACHE FAILED";
-      }
-    } else {
+    if (!("caches" in window) || !("serviceWorker" in navigator)) {
       writeLog("Browser Cache API not supported on this userland.", "error");
+      return;
+    }
+    writeLog("Downloading offline cache...", "info");
+    if (cacheText) cacheText.textContent = "CACHING...";
+    cacheLedState("yellow");
+
+    try {
+      if (!swRegistration) {
+        swRegistration = await navigator.serviceWorker.getRegistration("./sw.js");
+      }
+
+      const worker = swRegistration && (swRegistration.active || swRegistration.waiting);
+      if (worker) {
+        worker.postMessage({ type: "cache-all" });
+      } else {
+        // No worker yet: a fresh registration runs the install fill.
+        swRegistration = await navigator.serviceWorker.register("./sw.js");
+      }
+
+      const total = await settleCachedEntries();
+      if (!total) throw new Error("service worker stored no files");
+
+      writeLog(`Offline cache complete: ${total} files stored.`, "success");
+      cacheLedState("green");
+      if (cacheText) cacheText.textContent = `CACHE: READY (${total} FILES)`;
+    } catch (err) {
+      writeLog(`Caching failed: ${err.message}`, "error");
+      cacheLedState("red");
+      if (cacheText) cacheText.textContent = "CACHE FAILED";
     }
   });
 }
@@ -570,20 +566,29 @@ if (resetCacheBtn) {
     if (resetCacheLed) resetCacheLed.className = "led led-yellow";
     writeLog("Clearing offline caches and service worker...", "warn");
 
+    const hardReload = () => {
+      const baseUrl = window.location.origin + window.location.pathname;
+      window.location.replace(baseUrl + "?nocache=" + Date.now());
+    };
+
     try {
-      // 1. Delete all CacheStorage entries
+      // 1. Delete every CacheStorage entry
       if ("caches" in window) {
-        const keys = await caches.keys();
-        for (const key of keys) {
+        for (const key of await caches.keys()) {
           await caches.delete(key);
         }
       }
 
-      // 2. Unregister all service workers
+      // 2. Unregister every service worker, then wait until no registration is left
       if ("serviceWorker" in navigator) {
-        const regs = await navigator.serviceWorker.getRegistrations();
-        for (const reg of regs) {
+        for (const reg of await navigator.serviceWorker.getRegistrations()) {
           await reg.unregister();
+        }
+        const deadline = Date.now() + 3000;
+        while (Date.now() < deadline) {
+          const left = await navigator.serviceWorker.getRegistrations();
+          if (!left.length) break;
+          await new Promise((resolve) => setTimeout(resolve, 100));
         }
       }
 
@@ -595,13 +600,15 @@ if (resetCacheBtn) {
         localStorage.setItem("lonely_auto_run", autoJbPref);
       }
 
+      swRegistration = null;
       if (resetCacheText) resetCacheText.textContent = "CLEARED!";
       if (resetCacheLed) resetCacheLed.className = "led led-green";
       writeLog("Cache cleared! Reloading fresh from server...", "success");
 
       setTimeout(() => {
-        const baseUrl = window.location.origin + window.location.pathname;
-        window.location.replace(baseUrl + "?nocache=" + Date.now());
+        hardReload();
+        // If the navigation never lands (wedged controller), force a plain reload.
+        setTimeout(() => window.location.reload(), 2500);
       }, 700);
     } catch (err) {
       writeLog(`Failed to reset cache: ${err.message}`, "error");
