@@ -35,7 +35,7 @@ Lonely-host/
     ├── index.html          # God of War Edition PS5 exploit UI & Armory
     ├── sw.js               # Service Worker: the only offline cache layer
     ├── offsets/            # Firmware-specific kernel & WebKit offset maps
-    ├── payloads/           # Staged ELF/BIN payloads (nexHEN, kstuff, etc.)
+    ├── payloads/           # Staged ELF/BIN payloads (nexHEN-PS5, etc.)
     └── src/
         ├── main.js         # Exploit entry point & orchestration
         ├── webkit.js       # JSC info-leak & typedarray corruption
@@ -59,7 +59,7 @@ Navigate to `http://<HOST_IP>:<PORT>/ps5/` on your PS5 browser.
 ### Payload Execution
 1. Open the host and click **RUN EXPLOIT** (or enable **AUTO-RUN ON LOAD**).
 2. Once the kernel exploit completes, the resident ELF loader listens on **port `9021`**.
-3. Dispatch staged payloads (`nexHEN`, `kstuff`, etc.) directly from the **Armory** or send custom ELFs via Netcat:
+3. Dispatch staged payloads (`nexHEN-PS5`, etc.) directly from the **Armory** or send custom ELFs via Netcat:
    ```bash
    nc <PS5_IP> 9021 < payload.elf
    ```
