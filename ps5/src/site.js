@@ -41,7 +41,12 @@ function updateElfldrStatus(online) {
   }
 }
 
+// Hard cap on console DOM nodes. PS5 WebKit stalls when the log panel grows
+// without bound, so old lines are dropped once the cap is reached.
+const LOG_MAX_NODES = 80;
+
 function writeLog(message, type = "log", replace = false) {
+  if (!output) return;
   let line = replace ? output.lastElementChild : null;
   if (!line) {
     line = document.createElement("div");
@@ -51,6 +56,8 @@ function writeLog(message, type = "log", replace = false) {
   // Add color class based on message type
   if (type === "error") {
     line.className = "log-error";
+  } else if (type === "warn") {
+    line.className = "log-warn";
   } else if (type === "success") {
     line.className = "log-success";
   } else {
@@ -59,16 +66,20 @@ function writeLog(message, type = "log", replace = false) {
 
   let marker = "*";
   if (type === "error") marker = "-";
+  if (type === "warn") marker = "!";
   if (type === "info" || type === "success") marker = "+";
   line.textContent = `[${marker}] ${message}`;
 
+  // Trim the oldest lines so the panel never exceeds LOG_MAX_NODES children.
+  while (output.childNodes.length > LOG_MAX_NODES) {
+    output.removeChild(output.firstChild);
+  }
+
   // Keep internal scroll at bottom without moving parent window scroll position
-  if (output) {
-    const prevWindowY = window.pageYOffset || document.documentElement.scrollTop || 0;
-    output.scrollTop = output.scrollHeight;
-    if ((window.pageYOffset || document.documentElement.scrollTop || 0) !== prevWindowY) {
-      window.scrollTo(0, prevWindowY);
-    }
+  const prevWindowY = window.pageYOffset || document.documentElement.scrollTop || 0;
+  output.scrollTop = output.scrollHeight;
+  if ((window.pageYOffset || document.documentElement.scrollTop || 0) !== prevWindowY) {
+    window.scrollTo(0, prevWindowY);
   }
 }
 
@@ -126,7 +137,67 @@ async function ensureRopRuntime() {
   return await ropInitPromise;
 }
 
+/* ---------- Lite / Exploit-Safe mode ---------- */
+// While the exploit runs, drop the heavy art (gow_bg.jpg, kratos_crest.png),
+// kill CSS animations/transitions and hide composited layers so WebKit keeps
+// GPU/RAM headroom for the JSC heap spray and the kernel chain.
+let exploitSafeActive = false;
+
+function setExploitSafeMode(on) {
+  if (on === exploitSafeActive) return;
+  exploitSafeActive = on;
+  const root = document.documentElement;
+  if (!root) return;
+  if (on) {
+    root.className = (root.className + " exploit-safe").trim();
+  } else {
+    root.className = root.className.replace(/\s*exploit-safe\b/g, "").trim();
+  }
+}
+
+window.setExploitSafeMode = setExploitSafeMode;
+
+/* ---------- Payload prefetch (before kernel takeover) ---------- */
+// Payload bytes are pulled into memory while the network/cache state is still
+// healthy, so dispatch after the kernel exploit cannot stall on a fetch.
+const PREFETCH_PAYLOADS = ["nexHEN-PS5.elf"];
+window._payloadPrefetch = window._payloadPrefetch || {};
+
+async function prefetchPayloads(names) {
+  for (const name of names) {
+    if (window._payloadPrefetch[name]) continue;
+    try {
+      const resp = await fetch("./payloads/" + encodeURIComponent(name), { cache: "no-store" });
+      if (!resp.ok) {
+        writeLog(`Pre-fetch skipped for ${name}: HTTP ${resp.status}`, "warn");
+        continue;
+      }
+      const bytes = new Uint8Array(await resp.arrayBuffer());
+      window._payloadPrefetch[name] = bytes;
+      writeLog(`Pre-fetched ${name} (${Math.round(bytes.length / 1024)} KB) into memory.`, "info");
+    } catch (err) {
+      writeLog(`Pre-fetch failed for ${name}: ${err.message}`, "warn");
+    }
+  }
+}
+
+function markJailbroken(reason) {
+  window._jbCompleted = true;
+  setStatus("JAILBROKEN", "success");
+  updateElfldrStatus(true);
+  if (runBtn) {
+    runBtn.textContent = "JAILBROKEN";
+    runBtn.classList.add("btn-success");
+    runBtn.disabled = true;
+  }
+  if (reason) writeLog(reason, "success");
+  if (typeof window.showJbSuccessPopup === "function") {
+    window.showJbSuccessPopup("Kernel Active &bull; System Ready");
+  }
+}
+
 /* ---------- Pre-Flight ELF Loader Probing ---------- */
+
 async function probeElfLoader(autoInit = false) {
   // 1. If hosted with local server (serve.py), probe the server's API
   try {
@@ -164,41 +235,20 @@ async function probeElfLoader(autoInit = false) {
   }
 
   try {
-    const { p, chain } = rop;
-    if (!rop._probeSockaddr) {
-      const sockaddr = p.malloc(0x10, 1);
-      p.write1(sockaddr.add32(0x00), 0x10);
-      p.write1(sockaddr.add32(0x01), 0x02);
-      p.write2(sockaddr.add32(0x02), ((9021 & 0xff) << 8) | ((9021 >>> 8) & 0xff));
-      p.write4(sockaddr.add32(0x04), 0x0100007f); // 127.0.0.1
-      rop._probeSockaddr = sockaddr;
-    }
-    const sockaddr = rop._probeSockaddr;
-
-    const sockRes = await chain.syscall(SYS_SOCKET, 2, 1, 0);
-    const fd = sockRes.low;
-    if (fd < 0) {
-      updateElfldrStatus(false);
-      return { online: false, reason: "Could not allocate local socket for probe." };
-    }
-
-    try {
-      const connRes = await chain.syscall(SYS_CONNECT, fd, sockaddr, 0x10);
-      if (connRes.low === 0) {
-        updateElfldrStatus(true);
-        setStatus("JAILBROKEN", "success");
-        if (runBtn) {
-          runBtn.textContent = "JAILBROKEN";
-          runBtn.classList.add("btn-success");
-        }
-        return { online: true };
-      } else {
-        updateElfldrStatus(false);
-        return { online: false, reason: "Connection to 127.0.0.1:9021 refused (elfldr not responding)." };
+    const online = typeof window.jbProbeElfldr === "function"
+      ? await window.jbProbeElfldr(rop)
+      : false;
+    if (online) {
+      updateElfldrStatus(true);
+      setStatus("JAILBROKEN", "success");
+      if (runBtn) {
+        runBtn.textContent = "JAILBROKEN";
+        runBtn.classList.add("btn-success");
       }
-    } finally {
-      await chain.syscall(SYS_CLOSE, fd);
+      return { online: true };
     }
+    updateElfldrStatus(false);
+    return { online: false, reason: "Connection to 127.0.0.1:9021 refused (elfldr not responding)." };
   } catch (e) {
     updateElfldrStatus(false);
     return { online: false, reason: e.message || "Unknown socket error while probing 9021." };
@@ -250,25 +300,50 @@ async function run() {
   writeLog(`Agent: ${navigator.userAgent}`, "info");
   writeLog(`Firmware: ${window.fw_str}`, "info");
 
-  const rop = await ensureRopRuntime();
+  setExploitSafeMode(true);
+  try {
+    const rop = await ensureRopRuntime();
 
-  setStatus("STAGE 2: KERNEL", "running");
-  const { runKernelExploit } = await import("./relapse_exploit.js");
-  const result = await runKernelExploit(rop.p, rop.chain, writeLog);
-  if (!result || !result.done)
-    throw new Error("Kernel exploit did not finish");
+    // Pre-exploit safety gate: if elfldr already answers on 127.0.0.1:9021 or
+    // the process is already root, skip kernel exploitation entirely.
+    setStatus("STAGE 2: SAFETY GATE", "running");
+    const gate = typeof window.jbPreflight === "function"
+      ? await window.jbPreflight(rop)
+      : { alreadyJailbroken: false };
+    if (gate.alreadyJailbroken) {
+      const why = [];
+      if (gate.elfldr) why.push("elfldr already listening on :9021");
+      if (gate.root) why.push("process already running as root");
+      markJailbroken(`Pre-flight gate: ${why.join(" and ")} - skipping kernel exploit.`);
+      return;
+    }
+    if (gate.reason) writeLog(`Pre-flight gate note: ${gate.reason}`, "warn");
+    writeLog("Pre-flight gate: elfldr idle, uid != 0 - kernel exploit required.", "info");
 
-  window._jbCompleted = true;
-  writeLog("Kernel exploit complete! elfldr is listening on port 9021", "success");
-  setStatus("JAILBROKEN", "success");
-  updateElfldrStatus(true);
-  if (runBtn) {
-    runBtn.textContent = "JAILBROKEN";
-    runBtn.classList.add("btn-success");
-    runBtn.disabled = true;
-  }
-  if (typeof window.showJbSuccessPopup === "function") {
-    window.showJbSuccessPopup("Kernel Active &bull; System Ready");
+    // Pull auto-dispatched payloads into memory before kernel takeover.
+    await prefetchPayloads(PREFETCH_PAYLOADS);
+
+    setStatus("STAGE 3: KERNEL", "running");
+    const { runKernelExploit } = await import("./relapse_exploit.js");
+    const result = await runKernelExploit(rop.p, rop.chain, writeLog);
+    if (!result || !result.done)
+      throw new Error("Kernel exploit did not finish");
+
+    window._jbCompleted = true;
+    writeLog("Kernel exploit complete! elfldr is listening on port 9021", "success");
+    setStatus("JAILBROKEN", "success");
+    updateElfldrStatus(true);
+    if (runBtn) {
+      runBtn.textContent = "JAILBROKEN";
+      runBtn.classList.add("btn-success");
+      runBtn.disabled = true;
+    }
+    if (typeof window.showJbSuccessPopup === "function") {
+      window.showJbSuccessPopup("Kernel Active &bull; System Ready");
+    }
+  } finally {
+    // Restore the full theme once the exploit has finished (success or not).
+    setExploitSafeMode(false);
   }
 }
 
@@ -428,10 +503,19 @@ async function dispatchPayload(payloadName, btn) {
 
     // 2. If API was unavailable or running on a static host, dispatch in-browser via ROP socket
     if (!ok) {
-      const elfResp = await fetch("./payloads/" + encodeURIComponent(payloadName), { cache: "no-store" });
-      if (!elfResp.ok) throw new Error("Failed to load payload file from host: HTTP " + elfResp.status);
-      const bytes = new Uint8Array(await elfResp.arrayBuffer());
+      let bytes = window._payloadPrefetch && window._payloadPrefetch[payloadName];
+      if (bytes) {
+        writeLog(`Using pre-fetched ${payloadName} from memory.`, "info");
+      } else {
+        const elfResp = await fetch("./payloads/" + encodeURIComponent(payloadName), { cache: "no-store" });
+        if (!elfResp.ok) throw new Error("Failed to load payload file from host: HTTP " + elfResp.status);
+        bytes = new Uint8Array(await elfResp.arrayBuffer());
+      }
       await sendPayloadViaRop(bytes, payloadName);
+      // Release the pre-fetched copy so the buffer does not linger in the JSC heap.
+      if (window._payloadPrefetch && window._payloadPrefetch[payloadName]) {
+        delete window._payloadPrefetch[payloadName];
+      }
       ok = true;
       msg = `Sent ${payloadName} directly to 127.0.0.1:9021`;
     }

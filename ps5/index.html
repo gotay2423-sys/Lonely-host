@@ -548,6 +548,7 @@
     .log-info { color: var(--gow-frost); text-shadow: 0 0 5px rgba(0, 240, 255, 0.4); }
     .log-success { color: #00ffaa; text-shadow: 0 0 6px rgba(0, 255, 170, 0.5); font-weight: bold; }
     .log-error { color: var(--gow-crimson-bright); text-shadow: 0 0 6px rgba(230, 57, 70, 0.6); font-weight: bold; }
+    .log-warn { color: #f5d77f; }
 
     /* Armory Payloads Section */
     .payload-section {
@@ -911,6 +912,40 @@
     .icon-midgard { color: #e63946; }
     .icon-alfheim { color: #00f0ff; }
     .icon-niflheim { color: #ffd700; }
+
+    /* ==========================================================================
+       Exploit-Safe / Low-RAM state (toggled by site.js while the exploit runs)
+       Drops the two heavy art assets and every animation/transition so WebKit
+       keeps GPU + JS heap headroom for the JSC spray and the kernel chain.
+       ========================================================================== */
+    html.exploit-safe body {
+      background: linear-gradient(180deg, #0a0d14 0%, #05070c 100%) !important;
+      background-attachment: scroll !important;
+    }
+
+    html.exploit-safe .kratos-crest-wrap,
+    html.exploit-safe .jb-popup-img,
+    html.exploit-safe .kratos-runic-orbit {
+      display: none !important;
+    }
+
+    html.exploit-safe * {
+      animation: none !important;
+      transition: none !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+
+    html.exploit-safe .gow-title {
+      background: none !important;
+      -webkit-text-fill-color: #f5d77f;
+      filter: none !important;
+    }
+
+    html.exploit-safe .payload-card:hover,
+    html.exploit-safe #runBtn:hover {
+      transform: none !important;
+    }
 
     @media (max-width: 640px) {
       body { padding: 14px 10px; }
