@@ -275,6 +275,68 @@ async function main(userlandRW) {
   }
 }
 
+/* ---------- Pre-exploit safety gate (127.0.0.1:9021 + getuid) ---------- */
+const JB_ELF_PORT = 9021;
+
+// Cached sockaddr_in for 127.0.0.1:9021, built once per ROP runtime.
+function jbSockaddr(rop) {
+  if (!rop._probeSockaddr) {
+    const p = rop.p;
+    const sa = p.malloc(0x10, 1);
+    p.write1(sa.add32(0x00), 0x10); // sin_len
+    p.write1(sa.add32(0x01), 0x02); // AF_INET
+    p.write2(sa.add32(0x02), ((JB_ELF_PORT & 0xff) << 8) | ((JB_ELF_PORT >>> 8) & 0xff));
+    p.write4(sa.add32(0x04), 0x0100007f); // 127.0.0.1, network byte order
+    rop._probeSockaddr = sa;
+  }
+  return rop._probeSockaddr;
+}
+
+// True when something accepts TCP connections on 127.0.0.1:9021 (elfldr).
+async function jbProbeElfldr(rop) {
+  const sockaddr = jbSockaddr(rop);
+  const sockRes = await rop.chain.syscall(SYS_SOCKET, 2, 1, 0);
+  const fd = sockRes.low;
+  if (fd < 0)
+    throw new Error("socket() failed while probing 127.0.0.1:" + JB_ELF_PORT);
+  try {
+    const connRes = await rop.chain.syscall(SYS_CONNECT, fd, sockaddr, 0x10);
+    return connRes.low === 0;
+  } finally {
+    await rop.chain.syscall(SYS_CLOSE, fd);
+  }
+}
+
+// True when the WebKit process already runs as root.
+async function jbIsRoot(rop) {
+  const uid = await rop.chain.syscall(SYS_GETUID);
+  if (uid && uid.low === 0) return true;
+  const euid = await rop.chain.syscall(SYS_GETEUID);
+  return !!(euid && euid.low === 0);
+}
+
+// Combined guard. Never throws: an unreadable probe is treated as "not ready".
+async function jbPreflight(rop) {
+  let root = false;
+  let elfldr = false;
+  let reason = "";
+  try {
+    root = await jbIsRoot(rop);
+  } catch (e) {
+    reason = "getuid probe failed: " + (e.message || e);
+  }
+  try {
+    elfldr = await jbProbeElfldr(rop);
+  } catch (e) {
+    reason = (reason ? reason + "; " : "") + "socket probe failed: " + (e.message || e);
+  }
+  return { root, elfldr, alreadyJailbroken: root || elfldr, reason };
+}
+
+window.jbProbeElfldr = jbProbeElfldr;
+window.jbIsRoot = jbIsRoot;
+window.jbPreflight = jbPreflight;
+
 window.prepareRop = prepareRop;
 
 if (window.fw_str) {

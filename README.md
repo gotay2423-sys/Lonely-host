@@ -23,6 +23,16 @@ Lonely-host is a stabilized, theme-isolated PlayStation 5 (Prospero / FreeBSD) W
 
 ---
 
+## Current Release: v6.5
+
+- **Cache diet (~14 MB):** `ps5/payloads/ps5-discord-ng.elf` is now the stripped `26.12.6` build (3.92 MB, down from 18.13 MB).
+- **OOM / GPU headroom:** the console log panel is capped at 80 DOM nodes, and an **Exploit-Safe** state drops `gow_bg.jpg`, `kratos_crest.png` and all animations/transitions while the kernel exploit runs.
+- **Pre-exploit safety gate:** before kernel exploitation the host probes `127.0.0.1:9021` and `getuid()`, and short-circuits straight to the Armory when the console is already jailbroken.
+- **Payload prefetch:** auto-dispatched payloads are read into memory before kernel takeover, so dispatch cannot stall on a post-exploit fetch.
+- **Service worker:** `CACHE_NAME` bumped to `lonely-ps5-v6.5-god-of-war`.
+
+---
+
 ## Repository Structure
 
 ```text
