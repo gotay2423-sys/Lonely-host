@@ -46,11 +46,11 @@
         url('./gow_bg.jpg');
       background-size: cover, cover;
       background-position: center top;
-      background-attachment: fixed;
+      background-attachment: scroll;
       color: #e2e8f0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       margin: 0;
-      padding: 20px 16px;
+      padding: 28px 36px;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -156,27 +156,18 @@
       align-items: center;
     }
 
-    /* Outer Norse Runic Orbit Ring */
-        @keyframes runic-spin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
+    /* Outer Norse Runic Orbit Ring (static for PS5 WebKit stability) */
     .kratos-runic-orbit {
       position: absolute;
       inset: -8px;
       border-radius: 50%;
       border: 1.5px dashed rgba(212, 175, 55, 0.6);
-      box-shadow: 
-        0 0 25px rgba(230, 57, 70, 0.5), 
-        0 0 45px rgba(212, 175, 55, 0.3), 
-        inset 0 0 15px rgba(192, 21, 21, 0.25);
+      box-shadow:
+        0 0 18px rgba(230, 57, 70, 0.4),
+        0 0 28px rgba(212, 175, 55, 0.25),
+        inset 0 0 12px rgba(192, 21, 21, 0.2);
       z-index: 1;
       pointer-events: none;
-      animation: runic-spin 30s linear infinite;
-      will-change: transform;
-      -webkit-transform: translateZ(0);
-      transform: translateZ(0);
     }
 
     /* Realm Tabs */
@@ -271,7 +262,6 @@
       object-fit: cover;
       object-position: center 22%;
       display: block;
-      filter: contrast(1.15) brightness(1.02) saturate(1.08);
     }
 
     /* Subtle Medallion Glass, Vignette & Crimson Edge Glare */
@@ -293,10 +283,8 @@
       letter-spacing: 6px;
       text-transform: uppercase;
       margin: 0;
-      background: linear-gradient(180deg, #ffffff 0%, #f5d77f 35%, #d4af37 70%, #9e791b 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 18px rgba(212, 175, 55, 0.7)) drop-shadow(0 4px 12px rgba(0, 0, 0, 0.95));
+      color: #f5d77f;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.9);
       line-height: 1.1;
     }
 
@@ -411,8 +399,7 @@
     #runBtn:hover {
       background: linear-gradient(180deg, #5c141a 0%, #2e0c10 100%);
       border-color: var(--gow-gold-light);
-      box-shadow: 0 0 28px rgba(230, 57, 70, 0.8), 0 0 18px rgba(212, 175, 55, 0.6);
-      transform: translateY(-2px);
+      box-shadow: 0 0 20px rgba(230, 57, 70, 0.7), 0 0 14px rgba(212, 175, 55, 0.5);
     }
 
     .auto-run-bar {
@@ -550,14 +537,18 @@
     .log-error { color: var(--gow-crimson-bright); text-shadow: 0 0 6px rgba(230, 57, 70, 0.6); font-weight: bold; }
     .log-warn { color: #f5d77f; }
 
-    /* Armory Payloads Section */
+    /* Armory Payloads Section (solid high-contrast backing for PS5 WebKit) */
     .payload-section {
+      position: relative;
+      z-index: 2;
       margin-top: 22px;
-      background: var(--gow-panel-bg);
+      background: rgba(12, 16, 26, 0.94);
       border: 1px solid var(--gow-border-gold);
       border-radius: 16px;
       padding: 20px;
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(212, 175, 55, 0.06);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+      visibility: visible;
+      opacity: 1;
     }
 
     .payload-header {
@@ -596,29 +587,27 @@
       width: 100%;
       min-width: 0;
       max-width: 100%;
-      background: rgba(18, 24, 38, 0.88);
-      border: 1.5px solid rgba(212, 175, 55, 0.45);
+      background: rgba(18, 24, 38, 0.96);
+      border: 1.5px solid rgba(212, 175, 55, 0.55);
       border-radius: 12px;
       padding: 14px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      transition: all 0.2s ease;
       box-sizing: border-box;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
     }
 
     .payload-card:hover {
       border-color: var(--gow-crimson-bright);
-      box-shadow: 0 0 18px rgba(230, 57, 70, 0.5);
-      transform: translateY(-2px);
+      box-shadow: 0 0 14px rgba(230, 57, 70, 0.5);
     }
 
     .payload-card.card-featured {
       border: 2px solid var(--gow-crimson-bright);
-      background: linear-gradient(135deg, rgba(42, 14, 20, 0.92) 0%, rgba(22, 28, 44, 0.94) 100%);
-      box-shadow: 0 0 20px rgba(230, 57, 70, 0.45), inset 0 0 14px rgba(212, 175, 55, 0.15);
+      background: rgba(34, 16, 22, 0.96);
+      box-shadow: 0 0 16px rgba(230, 57, 70, 0.4);
     }
 
     .p-info {
@@ -649,17 +638,16 @@
     .btn-send {
       background: rgba(0, 240, 255, 0.18);
       border: 2px solid var(--gow-frost);
-      color: #00f0ff;
+      color: #e6ffff;
       border-radius: 8px;
-      min-width: 74px;
-      height: 34px;
+      min-width: 84px;
+      min-height: 44px;
       padding: 0 16px;
-      font-size: 11.5px;
+      font-size: 12px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-weight: 800;
       letter-spacing: 1.2px;
       cursor: pointer;
-      transition: all 0.2s ease;
       flex-shrink: 0;
       display: inline-flex;
       align-items: center;
@@ -724,9 +712,8 @@
     }
     .custom-payload-box:hover, .custom-payload-box.drop-active {
       border-color: var(--gow-gold);
-      background: rgba(30, 15, 20, 0.85);
-      box-shadow: 0 0 20px rgba(212, 175, 55, 0.35), inset 0 0 20px rgba(230, 57, 70, 0.2);
-      transform: translateY(-2px);
+      background: rgba(30, 15, 20, 0.92);
+      box-shadow: 0 0 16px rgba(212, 175, 55, 0.3);
     }
     .custom-drop-icon {
       font-size: 22px;
@@ -786,96 +773,22 @@
       text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
     }
 
-    /* God of War Favor Success Notification Banner (in-flow so PS5 WebKit always renders text) */
-    #jb-success-popup {
-      display: none;
+    /* Compact inline jailbreak status line (replaces removed Kratos success banner) */
+    .jb-status-line {
       width: 100%;
-      margin: 0 0 16px 0;
-    }
-
-    #jb-success-popup.jb-popup-show {
-      display: block !important;
-    }
-
-    .jb-popup-card {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 12px 16px;
-      background: #140d14;
-      border: 2px solid #d4af37;
-      border-radius: 14px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
-      cursor: pointer;
-      box-sizing: border-box;
-      width: 100%;
-    }
-
-    .jb-popup-img {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid #d4af37;
-      flex-shrink: 0;
-    }
-
-    .jb-popup-content {
-      flex: 1 1 auto;
-      display: block;
-    }
-
-    .jb-popup-badge {
-      display: block;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 1.2px;
-      color: #f5d77f;
-      text-transform: uppercase;
-      font-family: Arial, Helvetica, sans-serif;
-      margin-bottom: 2px;
-      line-height: 1.2;
-    }
-
-    .jb-popup-title {
-      display: block;
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 15px;
-      font-weight: 800;
+      margin: 0 0 14px 0;
+      padding: 8px 14px;
+      background: rgba(12, 31, 20, 0.95);
+      border: 1px solid #00ffaa;
+      border-radius: 10px;
+      color: #a7f3d0;
+      font-size: 13px;
+      font-weight: 700;
       letter-spacing: 0.4px;
-      color: #ffffff;
-      line-height: 1.25;
+      text-align: center;
+      box-sizing: border-box;
     }
 
-    .jb-popup-subtitle {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: #00f0ff;
-      margin-top: 2px;
-      letter-spacing: 0.3px;
-      font-family: Arial, Helvetica, sans-serif;
-      line-height: 1.25;
-      word-break: break-word;
-    }
-
-    .jb-popup-close {
-      background: transparent;
-      border: none;
-      color: rgba(255, 255, 255, 0.75);
-      font-size: 22px;
-      font-weight: bold;
-      cursor: pointer;
-      padding: 0 4px;
-      line-height: 1;
-      flex-shrink: 0;
-    }
-
-    .jb-popup-close:hover {
-      color: #ffffff;
-      text-shadow: 0 0 8px var(--gow-crimson-bright);
-    }
-  
     #runBtn.btn-success {
       background: linear-gradient(180deg, #163824 0%, #0c1f14 100%) !important;
       border-color: #00ffaa !important;
@@ -906,7 +819,6 @@
       height: 16px;
       display: inline-block;
       flex-shrink: 0;
-      filter: drop-shadow(0 0 4px currentColor);
     }
     .icon-all { color: #f5d77f; }
     .icon-midgard { color: #e63946; }
@@ -915,8 +827,7 @@
 
     /* ==========================================================================
        Exploit-Safe / Low-RAM state (toggled by site.js while the exploit runs)
-       Drops the two heavy art assets and every animation/transition so WebKit
-       keeps GPU + JS heap headroom for the JSC spray and the kernel chain.
+       Drops heavy art so WebKit keeps GPU + JS heap headroom for the chain.
        ========================================================================== */
     html.exploit-safe body {
       background: linear-gradient(180deg, #0a0d14 0%, #05070c 100%) !important;
@@ -924,7 +835,6 @@
     }
 
     html.exploit-safe .kratos-crest-wrap,
-    html.exploit-safe .jb-popup-img,
     html.exploit-safe .kratos-runic-orbit {
       display: none !important;
     }
@@ -932,19 +842,10 @@
     html.exploit-safe * {
       animation: none !important;
       transition: none !important;
-      -webkit-backdrop-filter: none !important;
-      backdrop-filter: none !important;
     }
 
     html.exploit-safe .gow-title {
-      background: none !important;
-      -webkit-text-fill-color: #f5d77f;
-      filter: none !important;
-    }
-
-    html.exploit-safe .payload-card:hover,
-    html.exploit-safe #runBtn:hover {
-      transform: none !important;
+      color: #f5d77f;
     }
 
     @media (max-width: 640px) {
@@ -1021,18 +922,8 @@
       </div>
     </div>
 
-    <!-- Jailbreak Success Notification Banner (in-flow) -->
-    <div id="jb-success-popup" role="alert" onclick="closeJbSuccessPopup()">
-      <div class="jb-popup-card">
-        <img src="./kratos_crest.png" alt="Kratos" class="jb-popup-img">
-        <div class="jb-popup-content">
-          <div class="jb-popup-badge">&#9733; FAVOR COMPLETED &#9733;</div>
-          <div class="jb-popup-title">Jailbreak Success!</div>
-          <div class="jb-popup-subtitle">Kernel Conquered &bull; Midgard Secured</div>
-        </div>
-        <button type="button" class="jb-popup-close" onclick="event.stopPropagation(); closeJbSuccessPopup();" aria-label="Close">&times;</button>
-      </div>
-    </div>
+    <!-- Compact inline status line -->
+    <div id="jbStatusLine" class="jb-status-line" role="status" hidden></div>
 
     <!-- Terminal Window -->
     <div class="terminal-bar">
@@ -1210,28 +1101,18 @@
   <script src="./src/utils/syscalls.js"></script>
   <script type="module" src="./src/site.js"></script>
   <script>
-    function showJbSuccessPopup(subtitle) {
-      var popup = document.getElementById('jb-success-popup');
-      if (!popup) return;
-      if (subtitle) {
-        var subEl = popup.querySelector('.jb-popup-subtitle');
-        if (subEl) subEl.innerHTML = subtitle;
+    function setJbStatusLine(text) {
+      var el = document.getElementById('jbStatusLine');
+      if (!el) return;
+      if (!text) {
+        el.hidden = true;
+        el.textContent = '';
+        return;
       }
-      popup.classList.add('jb-popup-show');
-      if (window._jbPopupTimer) clearTimeout(window._jbPopupTimer);
-      window._jbPopupTimer = setTimeout(function () {
-        closeJbSuccessPopup();
-      }, 7000);
+      el.textContent = text;
+      el.hidden = false;
     }
-
-    function closeJbSuccessPopup() {
-      var popup = document.getElementById('jb-success-popup');
-      if (popup) {
-        popup.classList.remove('jb-popup-show');
-      }
-    }
-    window.showJbSuccessPopup = showJbSuccessPopup;
-    window.closeJbSuccessPopup = closeJbSuccessPopup;
+    window.setJbStatusLine = setJbStatusLine;
   </script>
   <script>
     // Realm Tab Filter Handler

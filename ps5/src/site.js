@@ -191,8 +191,8 @@ function markJailbroken(reason) {
     runBtn.disabled = true;
   }
   if (reason) writeLog(reason, "success");
-  if (typeof window.showJbSuccessPopup === "function") {
-    window.showJbSuccessPopup("Kernel Active &bull; System Ready");
+  if (typeof window.setJbStatusLine === "function") {
+    window.setJbStatusLine("Jailbreak complete \u2014 ready for payloads");
   }
 }
 
@@ -338,8 +338,8 @@ async function run() {
       runBtn.classList.add("btn-success");
       runBtn.disabled = true;
     }
-    if (typeof window.showJbSuccessPopup === "function") {
-      window.showJbSuccessPopup("Kernel Active &bull; System Ready");
+    if (typeof window.setJbStatusLine === "function") {
+      window.setJbStatusLine("Jailbreak complete \u2014 ready for payloads");
     }
   } finally {
     // Restore the full theme once the exploit has finished (success or not).
@@ -383,7 +383,7 @@ if (isAutoRun && runBtn && !runBtn.disabled) {
 
   const cancelAutoRun = () => {
     if (autoRunTimer) {
-      clearInterval(autoRunTimer);
+      clearTimeout(autoRunTimer);
       autoRunTimer = null;
       runBtn.textContent = "RUN EXPLOIT";
       writeLog("Auto-run cancelled by user.", "info");
@@ -392,17 +392,18 @@ if (isAutoRun && runBtn && !runBtn.disabled) {
 
   runBtn.addEventListener("click", cancelAutoRun, { once: true });
 
-  autoRunTimer = setInterval(() => {
+  const stepAutoRun = () => {
     countdown--;
     if (countdown > 0) {
       runBtn.textContent = `STARTING IN ${countdown}s (CANCEL)`;
+      autoRunTimer = setTimeout(stepAutoRun, 1000);
     } else {
-      clearInterval(autoRunTimer);
       autoRunTimer = null;
       runBtn.removeEventListener("click", cancelAutoRun);
       run().catch(handleRunError);
     }
-  }, 1000);
+  };
+  autoRunTimer = setTimeout(stepAutoRun, 1000);
 }
 
 /* ---------- Dual-Mode Payload Dispatcher ---------- */
@@ -460,7 +461,12 @@ async function dispatchPayload(payloadName, btn) {
   }
 
   // Pre-flight check: is port 9021 active? Auto-initializes userland bridge if needed!
-  const probe = await probeElfLoader(true);
+  let probe;
+  try {
+    probe = await probeElfLoader(true);
+  } catch (err) {
+    probe = { online: false, reason: err && err.message ? err.message : String(err) };
+  }
   if (!probe.online) {
     writeLog(`Pre-flight probe failed: ${probe.reason}`, "error");
     if (btn) {
@@ -526,8 +532,8 @@ async function dispatchPayload(payloadName, btn) {
         btn.dataset.state = "sent";
         btn.textContent = "SENT";
       }
-      if (typeof window.showJbSuccessPopup === "function") {
-        window.showJbSuccessPopup(`${payloadName} Active &bull; System Ready`);
+      if (typeof window.setJbStatusLine === "function") {
+        window.setJbStatusLine(`${payloadName} dispatched \u2014 ready for payloads`);
       }
     }
   } catch (err) {
@@ -807,8 +813,8 @@ function initCustomPayloadDrop() {
       updateStatus(`⚔ ${file.name} dispatched successfully!`);
       writeLog(`[Valkyrie Forge] Successfully delivered ${file.name} to ELFLDR on port 9021!`, "success");
       
-      if (typeof window.showJbSuccessPopup === "function") {
-        window.showJbSuccessPopup(`${file.name} Dispatched via Valkyrie Forge`);
+      if (typeof window.setJbStatusLine === "function") {
+        window.setJbStatusLine(`${file.name} dispatched \u2014 ready for payloads`);
       }
     } catch (err) {
       updateStatus(`Failed: ${err.message}`, true);
@@ -867,7 +873,7 @@ if (fwChip) {
         if (fwText) fwText.textContent = clean + " (OVERRIDE)";
         writeLog(`Firmware manually overridden to FW ${clean}.`, "success");
       } else {
-        alert(`Unsupported firmware: ${choice}. Supported range: 7.00 - 13.60.`);
+        writeLog(`Unsupported firmware: ${choice}. Supported range: 7.00 - 13.60.`, "error");
       }
     }
   });

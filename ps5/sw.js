@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lonely-ps5-v6.6-god-of-war';
+const CACHE_NAME = 'lonely-ps5-v6.7-nightly-clean';
 
 const ASSETS_TO_CACHE = [
   './',
