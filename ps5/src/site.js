@@ -167,7 +167,7 @@ async function prefetchPayloads(names) {
   for (const name of names) {
     if (window._payloadPrefetch[name]) continue;
     try {
-      const resp = await fetch("./payloads/" + encodeURIComponent(name), { cache: "no-store" });
+      const resp = await fetch("./payloads/" + encodeURIComponent(name) + "?v=" + Date.now(), { cache: "no-store" });
       if (!resp.ok) {
         writeLog(`Pre-fetch skipped for ${name}: HTTP ${resp.status}`, "warn");
         continue;
@@ -513,7 +513,7 @@ async function dispatchPayload(payloadName, btn) {
       if (bytes) {
         writeLog(`Using pre-fetched ${payloadName} from memory.`, "info");
       } else {
-        const elfResp = await fetch("./payloads/" + encodeURIComponent(payloadName), { cache: "no-store" });
+        const elfResp = await fetch("./payloads/" + encodeURIComponent(payloadName) + "?v=" + Date.now(), { cache: "no-store" });
         if (!elfResp.ok) throw new Error("Failed to load payload file from host: HTTP " + elfResp.status);
         bytes = new Uint8Array(await elfResp.arrayBuffer());
       }
