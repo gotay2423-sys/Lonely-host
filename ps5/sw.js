@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lonely-ps5-v6.8-nexhen-v1.10';
+const CACHE_NAME = 'lonely-ps5-v6.9-discord-vibe';
 
 const ASSETS_TO_CACHE = [
   './',
@@ -64,7 +64,7 @@ const ASSETS_TO_CACHE = [
   './payloads/pldmgr_v0.6.4.elf',
   './payloads/elfldr-ps5-1360.elf',
   './payloads/kexp_2026_05_25.bin',
-  './payloads/ps5-discord-ng.elf'
+  './payloads/discord-vibe.elf'
 ];
 
 // The single authoritative asset list lives here; the page never keeps its own copy.
