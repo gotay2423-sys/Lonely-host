@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lonely-ps5-v6.7-nightly-clean';
+const CACHE_NAME = 'lonely-ps5-v6.8-nexhen-v1.10';
 
 const ASSETS_TO_CACHE = [
   './',
