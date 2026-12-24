@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lonely-ps5-v6.9-discord-vibe';
+const CACHE_NAME = 'lonely-ps5-v6.10-discord-vibe';
 
 const ASSETS_TO_CACHE = [
   './',
