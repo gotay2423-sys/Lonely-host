@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lonely-ps5-v6.12-dv-dsp';
+const CACHE_NAME = 'lonely-ps5-v6.13-credits';
 
 const ASSETS_TO_CACHE = [
   './',
