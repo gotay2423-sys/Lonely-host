@@ -20,4 +20,4 @@ This file defines strict engineering constraints for AI coding agents working in
 
 ## 3. Caching & Deployment Discipline
 - Whenever any file in `ps5/` is modified (HTML, JS, CSS, or payloads), **bump the version** in `ps5/sw.js` (`CACHE_NAME`). The service worker is the only offline cache layer; AppCache is no longer used.
-- Keep `Lonely-host` (PS5) strictly separate from `lonely2-host` (PS4). Never cross-contaminate PS4 binaries into `ps5/payloads/`.
+- Keep `Lonely-host` (PS5 7.00–13.60 Relapse) strictly separate from `lonely2-host` (PS5 14.00–14.23 ElNino). Both hosts are strictly PS5-only—never introduce PS4 binaries, references, or code paths.
